@@ -1,73 +1,26 @@
-# Welcome to your Lovable project
+# MT5 Insight Hub
 
-## Project info
+Build a full web application called 'MT5 Hedged Equity Analysis Dashboard'. Purpose: provide a real-time monitoring and analytics platform for MetaTrader 5 trading accounts (especially Exness) focused on hedging, Martingale recovery analysis, and equity risk management. Architecture: modern web UI dashboard with authentication, backend services, and WebSocket streaming. Key features: secure login page for MT5 credentials (login id, password, server), connection bridge to MetaTrader 5 via Python service, real-time equity/balance/margin monitoring, open positions viewer, historical deals analysis, automated Martingale sequence detection, drawdown analytics, margin stress simulation, and trade forensic reconstruction. Dashboard widgets: Equity vs Balance chart, Drawdown chart, Hedged exposure meter, Position table, Candlestick chart with open trades overlay, Margin level indicator, Martingale sequence timeline. Data pipeline: MT5 API bridge retrieves account_info, positions_get, history_deals_get, symbol_info_tick and streams updates through WebSocket to the frontend. Backend responsibilities: authentication, encrypted credential storage via environment secrets, MT5 connector service, data transformation to analytics metrics, caching of historical trades, and reconnection logic for MT5 terminal. Frontend: responsive dashboard UI with charts (candlestick, equity curve, drawdown) and real-time updates. Include a diagnostic log viewer for MT5 journal errors (connection reset, socket issues). User flow: user logs in → enters MT5 server credentials → dashboard connects → live equity and trades appear → automated analysis panel computes risk metrics and martingale sequence insights. Data models: User session, BrokerAccount (login, server, connection status), TradePosition, DealHistory, EquityMetrics (balance, equity, drawdown, margin level), MartingaleSequence. Design preferences: professional fintech dashboard style similar to trading terminals, dark theme, modular panels, optimized for desktop and tablet. Deployment target: cloud-hosted web app that can connect to MT5 via bridge service and stream updates in real time.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+This project was built with [Lovable](https://lovable.dev).
 
-## How can I edit this code?
+**Live app**: https://mt5-hedge-wise.lovable.app
 
-There are several ways of editing your application.
+## Build with Lovable
 
-**Use Lovable**
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/97fd18e4-ced3-4b45-ac75-0077822fef45).
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Development
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
