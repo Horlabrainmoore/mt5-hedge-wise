@@ -12,6 +12,7 @@ import MarginGauge from '@/components/dashboard/MarginGauge';
 import HedgeExposureMeter from '@/components/dashboard/HedgeExposureMeter';
 import CandlestickChart from '@/components/dashboard/CandlestickChart';
 import DiagnosticLog from '@/components/dashboard/DiagnosticLog';
+import MetaCopierAccountsCard from '@/components/dashboard/MetaCopierAccountsCard';
 import {
   generatePositions, generateEquityHistory, generateNextEquityPoint,
   generateMartingaleSequences, generateLogs, type EquityMetrics
@@ -89,6 +90,8 @@ const Dashboard = () => {
 
       {/* Dashboard Content */}
       <main className="max-w-[1800px] mx-auto p-4 space-y-4">
+        <MetaCopierAccountsCard />
+
         {/* Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <MetricCard

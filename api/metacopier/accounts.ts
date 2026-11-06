@@ -1,11 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-
-const METACOPIER_ACCOUNTS_URL =
-  "https://api.metacopier.io/rest/api/v1/accounts";
+import { loadMetaCopierConfig } from "./config";
 
 /**
- * Server-side proxy for MetaCopier accounts.
- * Keep METACOPIER_API_KEY in the deployment environment; never send it to the browser.
+ * Server-side MetaCopier accounts endpoint. The secret key never reaches the browser.
  */
 export default async function handler(
   request: VercelRequest,
@@ -17,27 +14,31 @@ export default async function handler(
     return;
   }
 
-  const apiKey = process.env.METACOPIER_API_KEY;
-  if (!apiKey) {
+  let config;
+  try {
+    config = loadMetaCopierConfig();
+  } catch (error) {
     response.status(503).json({
-      error: "MetaCopier is not configured on the server.",
+      error: error instanceof Error
+        ? error.message
+        : "MetaCopier is not configured on the server.",
     });
     return;
   }
 
   try {
-    const upstream = await fetch(METACOPIER_ACCOUNTS_URL, {
+    const upstream = await fetch(`${config.apiBaseUrl}/rest/api/v1/accounts`, {
       method: "GET",
       headers: {
         Accept: "application/json",
-        "X-API-KEY": apiKey,
+        "X-API-KEY": config.apiKey,
       },
     });
 
     if (!upstream.ok) {
-      // Do not pass upstream response bodies or credentials through to clients.
-      response.status(upstream.status === 401 || upstream.status === 403 ? 502 : 502)
-        .json({ error: "MetaCopier account request failed." });
+      response.status(502).json({
+        error: "MetaCopier account request failed. Check server logs and API-key permissions.",
+      });
       return;
     }
 
