@@ -1,26 +1,112 @@
 # MT5 Insight Hub
 
-Build a full web application called 'MT5 Hedged Equity Analysis Dashboard'. Purpose: provide a real-time monitoring and analytics platform for MetaTrader 5 trading accounts (especially Exness) focused on hedging, Martingale recovery analysis, and equity risk management. Architecture: modern web UI dashboard with authentication, backend services, and WebSocket streaming. Key features: secure login page for MT5 credentials (login id, password, server), connection bridge to MetaTrader 5 via Python service, real-time equity/balance/margin monitoring, open positions viewer, historical deals analysis, automated Martingale sequence detection, drawdown analytics, margin stress simulation, and trade forensic reconstruction. Dashboard widgets: Equity vs Balance chart, Drawdown chart, Hedged exposure meter, Position table, Candlestick chart with open trades overlay, Margin level indicator, Martingale sequence timeline. Data pipeline: MT5 API bridge retrieves account_info, positions_get, history_deals_get, symbol_info_tick and streams updates through WebSocket to the frontend. Backend responsibilities: authentication, encrypted credential storage via environment secrets, MT5 connector service, data transformation to analytics metrics, caching of historical trades, and reconnection logic for MT5 terminal. Frontend: responsive dashboard UI with charts (candlestick, equity curve, drawdown) and real-time updates. Include a diagnostic log viewer for MT5 journal errors (connection reset, socket issues). User flow: user logs in → enters MT5 server credentials → dashboard connects → live equity and trades appear → automated analysis panel computes risk metrics and martingale sequence insights. Data models: User session, BrokerAccount (login, server, connection status), TradePosition, DealHistory, EquityMetrics (balance, equity, drawdown, margin level), MartingaleSequence. Design preferences: professional fintech dashboard style similar to trading terminals, dark theme, modular panels, optimized for desktop and tablet. Deployment target: cloud-hosted web app that can connect to MT5 via bridge service and stream updates in real time.
+A React + TypeScript dashboard for MT5 account monitoring and hedged-equity analysis. The current dashboard uses sample data for its MT5 charts; the MetaCopier integration below retrieves account records and does not yet stream MT5 positions or prices.
 
-This project was built with [Lovable](https://lovable.dev).
+**Live app:** https://mt5-hedge-wise.lovable.app  
+**Lovable project:** https://lovable.dev/projects/97fd18e4-ced3-4b45-ac75-0077822fef45
 
-**Live app**: https://mt5-hedge-wise.lovable.app
+## Stack
 
-## Build with Lovable
+- React 18, TypeScript, Vite
+- React Router, TanStack Query, shadcn/ui components, Tailwind CSS
+- Vercel serverless function for secure MetaCopier API access
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/97fd18e4-ced3-4b45-ac75-0077822fef45).
+## Quick start
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requirements: Node.js 20+ and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/Horlabrainmoore/mt5-hedge-wise.git
+cd mt5-hedge-wise
+npm install
 npm run dev
 ```
+
+Open the local URL printed by Vite (normally `http://localhost:8080`). Run checks with:
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+## MetaCopier integration setup
+
+The dashboard includes a MetaCopier account-count card. It calls a same-origin serverless route, which calls MetaCopier's `GET /rest/api/v1/accounts` endpoint. The API key is only read by the serverless function. It must not be put in React code, a `VITE_*` variable, source control, local storage, or a browser request.
+
+### 1. Create an API key
+
+In MetaCopier, create either a project-level key (access to project accounts) or use an account-level key (restricted to that account). Treat either key as a password. For least privilege, choose the narrowest key that supports the feature you need.
+
+### 2. Configure the server secret
+
+In your Vercel project, open **Settings → Environment Variables** and add:
+
+- **Name:** `METACOPIER_API_KEY`
+- **Value:** your MetaCopier key
+- **Environments:** select the environments where the integration should run
+
+Redeploy after changing environment variables. Do not prefix this variable with `VITE_`; Vite exposes those variables to browser bundles.
+
+For local end-to-end testing, use Vercel's local development server (`npx vercel dev`) after linking the project and setting `METACOPIER_API_KEY` in Vercel's local environment. A plain `npm run dev` starts only Vite and does not execute the `api/` serverless function; the dashboard will therefore show a connection/configuration error unless you run the Vercel development server.
+
+### 3. Verify the integration
+
+Open `/dashboard` after signing in. The **MetaCopier accounts** card should display the account count. Use **Refresh** to request it again. The browser requests `/api/metacopier/accounts`; the server forwards the key in the `X-API-KEY` header to `https://api.metacopier.io` and returns only the account array to the UI.
+
+The endpoint response parser accepts either an array or an object containing a `data` array. API errors are intentionally sanitized; check Vercel function logs and your MetaCopier API-key permissions when the request fails. Do not log or paste API keys into issue reports.
+
+### SDK/package choice
+
+MetaCopier's published examples document `js-metacopier-api` with Axios for React and `ng-metacopier-api` for Angular. This app keeps the credential on the server, so it uses a small typed, server-side HTTP client rather than bundling either generated SDK into the browser. This avoids exposing the API key and avoids adding an Angular-oriented package to the React app. The integration currently implements account listing only; add new operations behind server-side routes following the same secret-handling pattern.
+
+Official references:
+
+- [MetaCopier TypeScript SDK usage](https://docs.metacopier.io/rest-api/sdk/usage/typescript)
+- [MetaCopier OpenAPI document](https://api.metacopier.io/rest/api/documentation/v3/api-docs)
+- [MetaCopier Swagger UI](https://api.metacopier.io/rest/api/documentation/swagger-ui/index.html)
+
+## Configuration and deployment notes
+
+- Deploy the Vite app and `api/` function together on Vercel so `/api/metacopier/accounts` remains same-origin.
+- If hosting elsewhere, implement an equivalent server-side proxy and route the frontend request to it. Do not call MetaCopier directly from the browser with a secret key.
+- The current MT5 login flow stores `mt5_session` in browser local storage and the charts are generated by `src/lib/mockData.ts`. This is a demo flow, not secure authentication or a live broker connection.
+- MetaCopier account records are fetched on demand and are not persisted by this integration.
+
+## Review of the supplied materials
+
+A review of the snippets and exports supplied for this repository identified the following items. The supplied `PortfolioScorer.mq5`, trade export, and MoonPay OpenAPI document were included in the request but were not present as repository files, so they have not been edited or compiled here.
+
+### MT5 / MQL5 scorer
+
+- **CSV format mismatch:** `PortfolioScorer.mq5` reads rows as `date, daily P&L, trade hour, weekday`. The supplied trade export instead contains ticket, open/close timestamps, side, volume, symbol, prices, and profit. It cannot be used directly as scorer input; create a daily aggregation/export matching the scorer's required four columns.
+- **Correlation alignment:** the scorer correlates the first `min(totalDays)` observations from each EA, not matching calendar dates. Different missing days or start dates can produce misleading correlations. Align daily P&L by date and calculate on shared dates.
+- **Sample generation can overwrite data:** when fewer than two input files load, `EnsureSampleFiles` generates all five sample CSVs with `FILE_WRITE`, which can replace existing files with the same names. Back up files and change the fallback to generate only missing files or require explicit confirmation before using it with real data.
+- **Coverage semantics:** `tradeHours` and `tradeDays` are collected per daily row, while the provided export has individual trades. A defined aggregation rule (for example, first trade hour, all active hours, and weekday derived from UTC timestamps) is needed before those metrics are comparable.
+- **Validation gaps:** validate parsed numeric fields, date order, missing values, and zero/negative configuration weights; report whether inputs are synthetic or real. Max drawdown currently uses cumulative P&L from zero and can understate/overstate account drawdown unless starting equity is incorporated.
+
+### Supplied trade export
+
+- The two pasted files show the same trade rows, so do not import both as independent trading history without deduplicating by ticket.
+- Ticket `2851406626` has a closing timestamp on 2026-06-30 while adjacent trades close on 2026-06-15; verify whether the timestamp is correct before calculating holding duration or daily results.
+- Commission, swap, equity, and margin-level columns are blank in the sample. Any net-profit, risk, or margin analysis must mark those fields unavailable rather than treating blanks as zero.
+- The sample contains only buy records. It is not representative evidence for hedge direction, short-side performance, or general win rate.
+
+### Other supplied files
+
+- The supplied `openapi.rtf` describes MoonPay endpoints, not MetaCopier. Keep its credentials and API client separate; MoonPay's `X-Api-Key` scheme is not proof of MetaCopier authentication details.
+- `import OpenAI from "openai";` is only an import line and does not establish a configured OpenAI feature. Never place OpenAI or MetaCopier secrets in browser code.
+
+## Project scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Create production build in `dist/` |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run Vitest once |
+| `npm run preview` | Preview the production build |
+
+## Lovable workflow
+
+This project was created with [Lovable](https://lovable.dev). Changes pushed to `main` can sync back to the Lovable project.
