@@ -12,6 +12,7 @@ import MarginGauge from '@/components/dashboard/MarginGauge';
 import HedgeExposureMeter from '@/components/dashboard/HedgeExposureMeter';
 import CandlestickChart from '@/components/dashboard/CandlestickChart';
 import DiagnosticLog from '@/components/dashboard/DiagnosticLog';
+import BacktestAnalyst from '@/components/dashboard/BacktestAnalyst';
 import MetaCopierAccountsCard from '@/components/dashboard/MetaCopierAccountsCard';
 import {
   generatePositions, generateEquityHistory, generateNextEquityPoint,
@@ -152,6 +153,8 @@ const Dashboard = () => {
         </div>
 
         {/* Diagnostic Log */}
+        <BacktestAnalyst />
+
         <DiagnosticLog logs={logs} />
       </main>
     </div>
