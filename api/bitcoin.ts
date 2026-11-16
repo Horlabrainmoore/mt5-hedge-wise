@@ -144,7 +144,7 @@ async function loadHistory(apiKey: string, range: string) {
 }
 
 async function loadBlockIndex(apiKey: string, requestedHeight: number | null): Promise<BlockIndex> {
-  const tip = await cached("tip", 10_000, () => rpc<number>(apiKey, "getblockcount"));
+  const tip = await cached("tip", 3_000, () => rpc<number>(apiKey, "getblockcount"));
   const height = requestedHeight ?? tip;
   if (height > tip || height < tip - MAX_SCAN_DEPTH) {
     throw new RangeError(`height must be within the latest ${MAX_SCAN_DEPTH + 1} blocks`);

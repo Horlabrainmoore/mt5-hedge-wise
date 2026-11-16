@@ -11,6 +11,7 @@ const ADDRESS_KEY = "btc_watch_address";
 const ACTIVITY_KEY = "btc_wallet_activity";
 const MAX_ACTIVITY = 50;
 const INITIAL_SCAN_DEPTH = 3;
+const SCAN_RETRY_MS = 15_000;
 
 const noRetryWhenUnavailable = (count: number, error: unknown) =>
   !(error instanceof BitcoinApiError && error.unavailable) && count < 2;
@@ -107,6 +108,7 @@ export function useWalletActivity(address: string | null, tipHeight: number | un
   const [activity, setActivity] = useState<WalletActivity[]>([]);
   const [status, setStatus] = useState<ScanStatus>("idle");
   const [lastScanned, setLastScanned] = useState<number | null>(null);
+  const [retry, setRetry] = useState(0);
   const scanned = useRef<Set<number>>(new Set());
   const primed = useRef(false);
 
@@ -121,6 +123,7 @@ export function useWalletActivity(address: string | null, tipHeight: number | un
   useEffect(() => {
     if (!address || !tipHeight) return;
     const controller = new AbortController();
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const announce = primed.current;
     const from = primed.current ? Math.max(...scanned.current) + 1 : tipHeight - INITIAL_SCAN_DEPTH + 1;
     const heights: number[] = [];
@@ -157,11 +160,17 @@ export function useWalletActivity(address: string | null, tipHeight: number | un
       setStatus("live");
     })().catch((error) => {
       if (controller.signal.aborted) return;
-      setStatus(error instanceof BitcoinApiError && error.unavailable ? "unavailable" : "error");
+      const unavailable = error instanceof BitcoinApiError && error.unavailable;
+      setStatus(unavailable ? "unavailable" : "error");
+      // The server's node can briefly trail the tip the browser sees; try the same blocks again.
+      if (!unavailable) retryTimer = setTimeout(() => setRetry((n) => n + 1), SCAN_RETRY_MS);
     });
 
-    return () => controller.abort();
-  }, [address, tipHeight]);
+    return () => {
+      controller.abort();
+      clearTimeout(retryTimer);
+    };
+  }, [address, tipHeight, retry]);
 
   const clear = useCallback(() => {
     if (address) localStorage.removeItem(`${ACTIVITY_KEY}:${address}`);

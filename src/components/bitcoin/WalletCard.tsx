@@ -24,7 +24,7 @@ const SCAN_LABEL: Record<ScanStatus, string> = {
   scanning: "Scanning new block…",
   live: "Watching new blocks",
   unavailable: "Live block scan needs ALCHEMY_API_KEY on the server",
-  error: "Block scan failed; retrying on the next block",
+  error: "Block scan failed; retrying shortly",
 };
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
