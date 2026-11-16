@@ -18,7 +18,7 @@ const Bitcoin = () => {
   const query = params.get("q");
 
   useEffect(() => {
-    if (!sessionStorage.getItem("mt5_auth")) navigate("/");
+    if (!localStorage.getItem("mt5_session")) navigate("/");
   }, [navigate]);
 
   const tip = useChainTip();
