@@ -88,10 +88,10 @@ const RecordView = ({ record, priceUsd, highlightAddress, onSelect }: Props) => 
                 ? <span className="text-profit">Confirmed ({record.data.confirmations.toLocaleString()} confirmations)</span>
                 : <span className="text-warning">Unconfirmed (in mempool)</span>}
             </Row>
-            {record.data.blockHeight ? (
+            {record.data.blockHeight !== undefined && record.data.confirmations > 0 ? (
               <Row label="Block">
                 <button type="button" className="text-info hover:underline" onClick={() => onSelect(String(record.data.blockHeight))}>
-                  #{record.data.blockHeight.toLocaleString()}
+                  #{record.data.blockHeight!.toLocaleString()}
                 </button>
                 {record.data.blockTime ? <span className="ml-1.5 text-muted-foreground">{timeAgo(record.data.blockTime)}</span> : null}
               </Row>
