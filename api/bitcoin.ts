@@ -1,4 +1,3 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 /**
  * Server-side Bitcoin data endpoint backed by Alchemy. The API key never reaches the browser.
@@ -7,6 +6,13 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
  *   GET /api/bitcoin?action=activity&address=<addr>[&height=<n>]
  * Kept in one self-contained file so it deploys as a single function with no local imports.
  */
+
+// Structural subset of the Vercel request/response, so this file type-checks without @vercel/node.
+type ApiRequest = { method?: string; query: Record<string, string | string[] | undefined> };
+type ApiResponse = {
+  setHeader(name: string, value: string): unknown;
+  status(code: number): { json(body: unknown): unknown };
+};
 
 const MAX_SCAN_DEPTH = 5;
 const SATS_PER_BTC = 100_000_000;
@@ -26,11 +32,16 @@ type RpcBlock = { hash: string; height: number; time: number; tx?: RpcTx[] };
 
 type BlockIndex = { hash: string; height: number; time: number; outputs: Map<string, AddressOutput[]> };
 
-const blockCache = new Map<string, BlockIndex>();
-const responseCache = new Map<string, { expires: number; body: unknown }>();
+// Promises are cached so concurrent requests share one upstream call.
+const blockCache = new Map<string, Promise<BlockIndex>>();
+const responseCache = new Map<string, { expires: number; body: Promise<unknown> }>();
 
-export function isBitcoinAddress(value: string): boolean {
-  return /^bc1[ac-hj-np-z02-9]{11,71}$/.test(value) || /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(value);
+/** Returns the canonical form of a mainnet address, or null. Bech32 may be all upper-case (QR codes). */
+export function normalizeAddress(raw: string): string | null {
+  const value = raw.trim();
+  const bech32 = value === value.toUpperCase() ? value.toLowerCase() : value;
+  if (/^bc1[ac-hj-np-z02-9]{11,71}$/.test(bech32)) return bech32;
+  return /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(value) ? value : null;
 }
 
 export function btcToSats(btc: number): number {
@@ -76,9 +87,11 @@ async function rpc<T>(apiKey: string, method: string, params: unknown[] = []): P
 
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const hit = responseCache.get(key);
-  if (hit && hit.expires > Date.now()) return hit.body as T;
-  const body = await load();
+  if (hit && hit.expires > Date.now()) return hit.body as Promise<T>;
+  for (const [k, v] of responseCache) if (v.expires <= Date.now()) responseCache.delete(k);
+  const body = load();
   responseCache.set(key, { expires: Date.now() + ttlMs, body });
+  body.catch(() => responseCache.delete(key));
   return body;
 }
 
@@ -131,29 +144,34 @@ async function loadHistory(apiKey: string, range: string) {
 }
 
 async function loadBlockIndex(apiKey: string, requestedHeight: number | null): Promise<BlockIndex> {
-  const tip = await rpc<number>(apiKey, "getblockcount");
+  const tip = await cached("tip", 10_000, () => rpc<number>(apiKey, "getblockcount"));
   const height = requestedHeight ?? tip;
   if (height > tip || height < tip - MAX_SCAN_DEPTH) {
     throw new RangeError(`height must be within the latest ${MAX_SCAN_DEPTH + 1} blocks`);
   }
-  const hash = await rpc<string>(apiKey, "getblockhash", [height]);
-  const hit = blockCache.get(hash);
-  if (hit) return hit;
-
-  const block = await rpc<RpcBlock>(apiKey, "getblock", [hash, 2]);
-  const index = { hash, height: block.height, time: block.time, outputs: indexBlockOutputs(block) };
-  blockCache.set(hash, index);
-  while (blockCache.size > MAX_SCAN_DEPTH + 1) {
-    blockCache.delete(blockCache.keys().next().value as string);
+  const hash = await cached(`hash:${height}`, 30_000, () => rpc<string>(apiKey, "getblockhash", [height]));
+  let pending = blockCache.get(hash);
+  if (!pending) {
+    pending = rpc<RpcBlock>(apiKey, "getblock", [hash, 2]).then((block) => ({
+      hash,
+      height: block.height,
+      time: block.time,
+      outputs: indexBlockOutputs(block),
+    }));
+    blockCache.set(hash, pending);
+    pending.catch(() => blockCache.delete(hash));
+    while (blockCache.size > MAX_SCAN_DEPTH + 1) {
+      blockCache.delete(blockCache.keys().next().value as string);
+    }
   }
-  return index;
+  return pending;
 }
 
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
 }
 
-export default async function handler(request: VercelRequest, response: VercelResponse): Promise<void> {
+export default async function handler(request: ApiRequest, response: ApiResponse): Promise<void> {
   if (request.method !== "GET") {
     response.setHeader("Allow", "GET");
     response.status(405).json({ error: "Method not allowed" });
@@ -190,8 +208,8 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     if (action === "activity") {
-      const address = first(request.query.address).trim();
-      if (!isBitcoinAddress(address)) {
+      const address = normalizeAddress(first(request.query.address));
+      if (!address) {
         response.status(400).json({ error: "address must be a mainnet Bitcoin address" });
         return;
       }
