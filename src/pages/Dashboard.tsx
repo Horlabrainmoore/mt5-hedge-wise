@@ -4,7 +4,7 @@ import { useMT5Bridge, loadBridgeConfig, saveBridgeConfig, type BridgeConfig } f
 import { detectMartingale } from '@/lib/mt5Bridge';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
+import { Activity, Bitcoin, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MetricCard from '@/components/dashboard/MetricCard';
 import EquityChart from '@/components/dashboard/EquityChart';
@@ -95,6 +95,9 @@ const Dashboard = () => {
               <span className="text-muted-foreground">#{live && bridge.account ? bridge.account.login : session.login}</span>
             </div>
             <BridgeSettings config={bridgeConfig} status={bridge.status} latency={bridge.latency} onSave={handleBridgeSave} />
+            <Button variant="outline" size="sm" onClick={() => navigate('/bitcoin')} className="h-8 text-xs">
+              <Bitcoin className="w-3.5 h-3.5 mr-1.5 text-warning" /> Bitcoin
+            </Button>
             <Button variant="ghost" size="sm" onClick={handleLogout} className="text-muted-foreground hover:text-foreground h-8 px-2">
               <LogOut className="w-4 h-4" />
             </Button>
