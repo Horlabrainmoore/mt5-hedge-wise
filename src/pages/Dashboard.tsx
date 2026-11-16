@@ -1,4 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import BridgeSettings from '@/components/dashboard/BridgeSettings';
+import { useMT5Bridge, loadBridgeConfig, saveBridgeConfig, type BridgeConfig } from '@/hooks/useMT5Bridge';
+import { detectMartingale } from '@/lib/mt5Bridge';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Activity, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
@@ -21,12 +24,14 @@ import {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [connected, setConnected] = useState(true);
   const [session, setSession] = useState<{ login: string; server: string } | null>(null);
-  const [positions, setPositions] = useState(generatePositions());
-  const [equityHistory, setEquityHistory] = useState<EquityMetrics[]>([]);
-  const [sequences] = useState(generateMartingaleSequences());
-  const [logs] = useState(generateLogs());
+  const [demoPositions, setPositions] = useState(generatePositions());
+  const [demoHistory, setEquityHistory] = useState<EquityMetrics[]>([]);
+  const [demoSequences] = useState(generateMartingaleSequences());
+  const [demoLogs] = useState(generateLogs());
+  const [bridgeConfig, setBridgeConfig] = useState<BridgeConfig | null>(loadBridgeConfig());
+  const bridge = useMT5Bridge(bridgeConfig);
+  const connected = bridgeConfig ? bridge.status === 'live' : true;
 
   useEffect(() => {
     const stored = localStorage.getItem('mt5_session');
@@ -48,7 +53,13 @@ const Dashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
+  const live = bridge.status === 'live' && bridge.history.length > 0;
+  const equityHistory = live ? bridge.history : demoHistory;
+  const positions = live ? bridge.positions : demoPositions;
+  const sequences = useMemo(() => (live ? detectMartingale(bridge.positions) : demoSequences), [live, bridge.positions, demoSequences]);
+  const logs = useMemo(() => [...bridge.logs, ...demoLogs], [bridge.logs, demoLogs]);
   const latestMetrics = equityHistory[equityHistory.length - 1];
+  const handleBridgeSave = (c: BridgeConfig | null) => { saveBridgeConfig(c); setBridgeConfig(c); };
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem('mt5_session');
@@ -73,15 +84,16 @@ const Dashboard = () => {
               {connected ? (
                 <span className="flex items-center gap-1.5 text-profit">
                   <Wifi className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{session.server}</span>
+                  <span className="hidden sm:inline">{live && bridge.account ? bridge.account.server : session.server}</span>
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 text-loss">
                   <WifiOff className="w-3.5 h-3.5" /> Disconnected
                 </span>
               )}
-              <span className="text-muted-foreground">#{session.login}</span>
+              <span className="text-muted-foreground">#{live && bridge.account ? bridge.account.login : session.login}</span>
             </div>
+            <BridgeSettings config={bridgeConfig} status={bridge.status} latency={bridge.latency} onSave={handleBridgeSave} />
             <Button variant="ghost" size="sm" onClick={handleLogout} className="text-muted-foreground hover:text-foreground h-8 px-2">
               <LogOut className="w-4 h-4" />
             </Button>
