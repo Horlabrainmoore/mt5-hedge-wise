@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import CopyButton from "./CopyButton";
 import { useAddressRecord, type ScanStatus, type WalletActivity } from "@/hooks/useBitcoin";
-import { formatUsd, isBitcoinAddress, satsToBtc, satsToNumber, shortHash, timeAgo } from "@/lib/bitcoin/format";
+import { formatUsd, normalizeAddress, satsToBtc, satsToNumber, shortHash, timeAgo } from "@/lib/bitcoin/format";
 
 type Props = {
   address: string | null;
@@ -41,8 +41,8 @@ const WalletCard = ({ address, onAddressChange, priceUsd, activity, scanStatus, 
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const value = draft.trim();
-    if (!isBitcoinAddress(value)) {
+    const value = normalizeAddress(draft);
+    if (!value) {
       setInputError("Enter a valid Bitcoin mainnet address (starts with 1, 3 or bc1).");
       return;
     }

@@ -8,6 +8,7 @@ describe("classifyQuery", () => {
     expect(classifyQuery("4c552121a90dc0ac598604d936ab62bfbe17fd1f9c1fcf98d2ce149f654184de")).toBe("tx");
     expect(classifyQuery("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")).toBe("address");
     expect(classifyQuery("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")).toBe("address");
+    expect(classifyQuery("BC1QAR0SRRR7XFKVY5L643LYDNW9RE59GTZZWF5MDQ")).toBe("address");
   });
 
   it("rejects anything else", () => {

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import RecordView from "./RecordView";
 import { searchRecord } from "@/lib/bitcoin/explorer";
-import { classifyQuery } from "@/lib/bitcoin/format";
+import { classifyQuery, normalizeAddress } from "@/lib/bitcoin/format";
 
 type Props = {
   query: string | null;
@@ -35,7 +35,7 @@ const ExplorerSearch = ({ query, onQueryChange, priceUsd, highlightAddress }: Pr
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const value = draft.trim();
+    const value = normalizeAddress(draft) ?? draft.trim();
     if (!classifyQuery(value)) {
       setInputError("Enter a block height, a 64-character block hash or transaction ID, or a Bitcoin address.");
       return;

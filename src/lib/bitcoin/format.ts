@@ -2,8 +2,16 @@ const SATS_PER_BTC = 100_000_000n;
 
 export type QueryKind = "block" | "tx" | "address";
 
+/** Returns the canonical form of a mainnet address, or null. Bech32 may be all upper-case (QR codes). */
+export function normalizeAddress(raw: string): string | null {
+  const value = raw.trim();
+  const bech32 = value === value.toUpperCase() ? value.toLowerCase() : value;
+  if (/^bc1[ac-hj-np-z02-9]{11,71}$/.test(bech32)) return bech32;
+  return /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(value) ? value : null;
+}
+
 export function isBitcoinAddress(value: string): boolean {
-  return /^bc1[ac-hj-np-z02-9]{11,71}$/.test(value) || /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(value);
+  return normalizeAddress(value) !== null;
 }
 
 /** Guesses what a search query names. A 64-hex id is ambiguous; callers retry the other kind on 404. */

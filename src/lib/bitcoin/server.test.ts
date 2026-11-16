@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { btcToSats, indexBlockOutputs, isBitcoinAddress } from "../../../api/bitcoin";
+import { btcToSats, indexBlockOutputs, normalizeAddress } from "../../../api/bitcoin";
 
 describe("api/bitcoin helpers", () => {
   it("converts BTC floats to whole satoshis", () => {
@@ -20,7 +20,8 @@ describe("api/bitcoin helpers", () => {
   });
 
   it("validates mainnet addresses", () => {
-    expect(isBitcoinAddress("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")).toBe(true);
-    expect(isBitcoinAddress("../../etc")).toBe(false);
+    expect(normalizeAddress("BC1QAR0SRRR7XFKVY5L643LYDNW9RE59GTZZWF5MDQ")).toBe("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
+    expect(normalizeAddress("Bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")).toBeNull();
+    expect(normalizeAddress("../../etc")).toBeNull();
   });
 });
