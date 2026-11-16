@@ -17,6 +17,7 @@ import CandlestickChart from '@/components/dashboard/CandlestickChart';
 import DiagnosticLog from '@/components/dashboard/DiagnosticLog';
 import BacktestAnalyst from '@/components/dashboard/BacktestAnalyst';
 import MetaCopierAccountsCard from '@/components/dashboard/MetaCopierAccountsCard';
+import BitcoinRawTransaction from '@/components/dashboard/BitcoinRawTransaction';
 import {
   generatePositions, generateEquityHistory, generateNextEquityPoint,
   generateMartingaleSequences, generateLogs, type EquityMetrics
@@ -104,6 +105,7 @@ const Dashboard = () => {
       {/* Dashboard Content */}
       <main className="max-w-[1800px] mx-auto p-4 space-y-4">
         <MetaCopierAccountsCard />
+        <BitcoinRawTransaction />
 
         {/* Metric Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
