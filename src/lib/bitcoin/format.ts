@@ -1,3 +1,4 @@
+/** Satoshis in one bitcoin. */
 const SATS_PER_BTC = 100_000_000n;
 
 export type QueryKind = "block" | "tx" | "address";
