@@ -1,6 +1,9 @@
 scopes:
   source:
     files: {}
+    barrier_files:
+      include:
+        - '**/*'
 merge_protections_settings:
   auto_merge_conditions: true
 merge_queue:
