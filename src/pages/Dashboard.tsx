@@ -4,7 +4,7 @@ import { useMT5Bridge, loadBridgeConfig, saveBridgeConfig, type BridgeConfig } f
 import { detectMartingale } from '@/lib/mt5Bridge';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, Bitcoin, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
+import { Activity, Bitcoin, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3, Crosshair } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MetricCard from '@/components/dashboard/MetricCard';
 import EquityChart from '@/components/dashboard/EquityChart';
@@ -97,6 +97,17 @@ const Dashboard = () => {
             </div>
             <TrustWalletConnect />
             <BridgeSettings config={bridgeConfig} status={bridge.status} latency={bridge.latency} onSave={handleBridgeSave} />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/scalper')}
+              className="h-8 px-2 text-xs"
+              aria-label="Open the XAUUSD M1 scalper playbook"
+              title="XAUUSD M1 scalper playbook"
+            >
+              <Crosshair className="w-3.5 h-3.5 text-accent" />
+              <span className="hidden sm:inline">Scalper</span>
+            </Button>
             <Button
               variant="outline"
               size="sm"
