@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Activity, Shield } from 'lucide-react';
 import { ConnectButton } from 'thirdweb/react';
@@ -64,14 +64,6 @@ const Login = () => {
             Wallet connection or signing does not authorize a transfer or MT5 trade.
           </p>
         </div>
-        <p className="text-center mt-4">
-          <Link
-            to="/scalper"
-            className="text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Open the XAUUSD M1 scalper playbook
-          </Link>
-        </p>
       </motion.div>
     </div>
   );
