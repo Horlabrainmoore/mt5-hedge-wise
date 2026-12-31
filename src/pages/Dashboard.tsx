@@ -18,6 +18,7 @@ import DiagnosticLog from '@/components/dashboard/DiagnosticLog';
 import BacktestAnalyst from '@/components/dashboard/BacktestAnalyst';
 import MetaCopierAccountsCard from '@/components/dashboard/MetaCopierAccountsCard';
 import BitcoinRawTransaction from '@/components/dashboard/BitcoinRawTransaction';
+import TrustWalletConnect from '@/components/dashboard/TrustWalletConnect';
 import {
   generatePositions, generateEquityHistory, generateNextEquityPoint,
   generateMartingaleSequences, generateLogs, type EquityMetrics
@@ -73,14 +74,14 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background">
       {/* Top Bar */}
       <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border px-4 py-2.5">
-        <div className="flex items-center justify-between max-w-[1800px] mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-y-2 max-w-[1800px] mx-auto">
           <div className="flex items-center gap-3">
             <Activity className="w-5 h-5 text-primary" />
-            <span className="font-bold text-sm text-foreground">MT5 Hedged Equity</span>
+            <span className="whitespace-nowrap font-bold text-sm text-foreground">MT5 Hedged Equity</span>
             <span className="text-xs text-muted-foreground hidden sm:inline">Analysis Dashboard</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-1 sm:gap-3">
             <div className="flex items-center gap-2 text-xs">
               {connected ? (
                 <span className="flex items-center gap-1.5 text-profit">
@@ -92,11 +93,20 @@ const Dashboard = () => {
                   <WifiOff className="w-3.5 h-3.5" /> Disconnected
                 </span>
               )}
-              <span className="text-muted-foreground">#{live && bridge.account ? bridge.account.login : session.login}</span>
+              <span className="hidden text-muted-foreground sm:inline">#{live && bridge.account ? bridge.account.login : session.login}</span>
             </div>
+            <TrustWalletConnect />
             <BridgeSettings config={bridgeConfig} status={bridge.status} latency={bridge.latency} onSave={handleBridgeSave} />
-            <Button variant="outline" size="sm" onClick={() => navigate('/bitcoin')} className="h-8 text-xs">
-              <Bitcoin className="w-3.5 h-3.5 mr-1.5 text-warning" /> Bitcoin
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/bitcoin')}
+              className="h-8 px-2 text-xs"
+              aria-label="Open Bitcoin explorer"
+              title="Open Bitcoin explorer"
+            >
+              <Bitcoin className="w-3.5 h-3.5 text-warning" />
+              <span className="hidden sm:inline">Bitcoin</span>
             </Button>
             <Button variant="ghost" size="sm" onClick={handleLogout} className="text-muted-foreground hover:text-foreground h-8 px-2">
               <LogOut className="w-4 h-4" />
