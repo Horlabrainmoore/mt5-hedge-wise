@@ -1,0 +1,6 @@
+curl https://app.chaingateway.io/api/v2/bitcoin/transactions/89ce966f4d78d43f8e27073adc55e38a5d28ddd082ed9e245dfed419cbb428af \
+  --header 'Accept: application/json' \
+  --header 'X-Network: mainnet' \
+  --header 'Authorization: ' \
+  --header 'Content-Type: application/json' \
+  --header 'Authorization: Bearer ON0ICXPEVl7mfuEk9JcIrYpBe2kXvG1Cb7L5xvFdb0fc4c02'

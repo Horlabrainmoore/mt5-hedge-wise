@@ -4,7 +4,7 @@ import { useMT5Bridge, loadBridgeConfig, saveBridgeConfig, type BridgeConfig } f
 import { detectMartingale } from '@/lib/mt5Bridge';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Activity, Bitcoin, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
+import { Activity, Bitcoin, Coins, LogOut, Wifi, WifiOff, RefreshCw, DollarSign, TrendingDown, Shield, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MetricCard from '@/components/dashboard/MetricCard';
 import EquityChart from '@/components/dashboard/EquityChart';
@@ -107,6 +107,17 @@ const Dashboard = () => {
             >
               <Bitcoin className="w-3.5 h-3.5 text-warning" />
               <span className="hidden sm:inline">Bitcoin</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/nano')}
+              className="h-8 px-2 text-xs"
+              aria-label="Open Nano explorer"
+              title="Open Nano explorer"
+            >
+              <Coins className="w-3.5 h-3.5 text-primary" />
+              <span className="hidden sm:inline">Nano</span>
             </Button>
             <Button variant="ghost" size="sm" onClick={handleLogout} className="text-muted-foreground hover:text-foreground h-8 px-2">
               <LogOut className="w-4 h-4" />
